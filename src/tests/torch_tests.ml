@@ -1,3 +1,4 @@
+module Dataset_helper_tests = Dataset_helper_tests
 module Grad_tests = Grad_tests
 module Jit_tests = Jit_tests
 module Optimizer_tests = Optimizer_tests

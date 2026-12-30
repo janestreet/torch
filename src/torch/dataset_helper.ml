@@ -111,10 +111,16 @@ let random_cutout t ~size =
   | shape -> unexpected_shape ~shape
 ;;
 
+let batch_start ~size ~batch_size ~batch_idx =
+  if batch_size <= 0 || batch_size > size
+  then Printf.invalid_argf "invalid batch size %d for %d samples" batch_size size ();
+  (batch_idx % (size / batch_size)) * batch_size
+;;
+
 let train_batch ?device ?(augmentation = []) t ~batch_size ~batch_idx =
   let { train_images; train_labels; _ } = t in
   let train_size = Tensor.shape train_images |> List.hd_exn in
-  let start = Int.( % ) (batch_size * batch_idx) (train_size - batch_size) in
+  let start = batch_start ~size:train_size ~batch_size ~batch_idx in
   let batch_images = Tensor.narrow train_images ~dim:0 ~start ~length:batch_size in
   let batch_labels = Tensor.narrow train_labels ~dim:0 ~start ~length:batch_size in
   let batch_images =
@@ -130,7 +136,7 @@ let train_batch ?device ?(augmentation = []) t ~batch_size ~batch_idx =
 let test_batch ?device t ~batch_size ~batch_idx =
   let { test_images; test_labels; _ } = t in
   let test_size = Tensor.shape test_images |> List.hd_exn in
-  let start = Int.( % ) (batch_size * batch_idx) (test_size - batch_size) in
+  let start = batch_start ~size:test_size ~batch_size ~batch_idx in
   let batch_images = Tensor.narrow test_images ~dim:0 ~start ~length:batch_size in
   let batch_labels = Tensor.narrow test_labels ~dim:0 ~start ~length:batch_size in
   Tensor.to_device batch_images ?device, Tensor.to_device batch_labels ?device

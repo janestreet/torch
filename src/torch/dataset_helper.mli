@@ -9,9 +9,10 @@ type t =
 (** [train_batch ?device ?augmentation t ~batch_size ~batch_idx] returns two tensors
     corresponding to a training batch. The first tensor is for images and the second for
     labels. Each batch has a first dimension of size [batch_size], [batch_idx] = 0 returns
-    the first batch, [batch_idx] = 1 returns the second one and so on. The tensors are
-    located on [device] if provided. Random data augmentation is performed as specified
-    via [augmentation]. *)
+    the first batch, [batch_idx] = 1 returns the second one and so on. Indices wrap
+    after the last full batch, skipping any incomplete batch. The tensors are located
+    on [device] if provided. Random data augmentation is performed as specified via
+    [augmentation]. *)
 val train_batch
   :  ?device:Device.t
   -> ?augmentation:[ `flip | `crop_with_pad of int | `cutout of int ] list
